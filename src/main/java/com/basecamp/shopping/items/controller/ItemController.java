@@ -2,10 +2,7 @@ package com.basecamp.shopping.items.controller;
 
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
-import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
-import com.basecamp.shopping.items.dto.out.ItemDetailGetResponse;
-import com.basecamp.shopping.items.dto.out.ItemGetResponse;
-import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
+import com.basecamp.shopping.items.dto.out.*;
 import com.basecamp.shopping.items.service.ItemService;
 import com.basecamp.shopping.global.base.SuccessResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -81,5 +78,19 @@ public class ItemController {
         return ResponseEntity
                 .ok(SuccessResponse
                         .success(itemDetailGetResponse));
+    }
+
+    @Operation(summary = "상품 삭제", description = "상품을 삭제합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "상품 삭제 성공"),
+            @ApiResponse(responseCode = "404", description = "잘못된 상품 삭제 요청")
+    })
+    @DeleteMapping("/{itemId}")
+    public ResponseEntity<SuccessResponse<ItemDeleteResponse>> deleteItem(@PathVariable("itemId") Long itemId) {
+        ItemDeleteResponse itemDeleteResponse = itemService.delete(itemId);
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(itemDeleteResponse));
     }
 }

@@ -24,12 +24,16 @@ public class Items {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
+    @Column(name = "deleted", nullable = false)
+    private Boolean deleted;
+
     @Builder
     public Items(String name, String description, int price, int stock) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.stock = stock;
+        this.deleted = false;
     }
 
     public static Items from(String name, String description, int price, int stock) {
@@ -46,5 +50,9 @@ public class Items {
         this.description = description;
         this.price = price;
         this.stock = stock;
+    }
+
+    public void delete() {
+        this.deleted = true;
     }
 }

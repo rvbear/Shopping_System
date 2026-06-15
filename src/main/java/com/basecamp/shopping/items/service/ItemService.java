@@ -3,10 +3,7 @@ package com.basecamp.shopping.items.service;
 import com.basecamp.shopping.items.domain.Items;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
-import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
-import com.basecamp.shopping.items.dto.out.ItemDetailGetResponse;
-import com.basecamp.shopping.items.dto.out.ItemGetResponse;
-import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
+import com.basecamp.shopping.items.dto.out.*;
 import com.basecamp.shopping.items.repository.ItemRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +17,14 @@ import java.util.List;
 public class ItemService {
 
     private final ItemRepository itemRepository;
+
+    private Items getItem(Long itemId) {
+        return itemRepository.findByIdAndDeletedFalse(itemId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Item not found with id: " + itemId
+                        ));
+    }
 
     @Transactional
     public ItemCreateResponse create(ItemCreateRequest request) {
@@ -36,30 +41,33 @@ public class ItemService {
 
     @Transactional
     public ItemUpdateResponse update(Long itemId, ItemUpdateRequest request) {
-        Items item = itemRepository.findById(itemId).orElseThrow(
-                () -> new EntityNotFoundException("Item not found with id: " + itemId)
-        );
+        Items item = getItem(itemId);
 
         item.update(request.name(), request.description(), request.price(), request.stock());
 
-        Items updateItem = itemRepository.save(item);
-
-        return ItemUpdateResponse.from(updateItem);
+        return ItemUpdateResponse.from(item);
     }
 
     @Transactional(readOnly = true)
     public List<ItemGetResponse> getAll() {
-        return itemRepository.findAll().stream()
+        return itemRepository.findAllByDeletedFalse().stream()
                 .map(ItemGetResponse::from)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public ItemDetailGetResponse get(Long itemId) {
-        Items item = itemRepository.findById(itemId).orElseThrow(
-                () -> new EntityNotFoundException("Item not found with id: " + itemId)
-        );
+        Items item = getItem(itemId);
 
         return ItemDetailGetResponse.from(item);
+    }
+
+    @Transactional
+    public ItemDeleteResponse delete(Long itemId) {
+        Items item = getItem(itemId);
+
+        item.delete();
+
+        return ItemDeleteResponse.from(item);
     }
 }
