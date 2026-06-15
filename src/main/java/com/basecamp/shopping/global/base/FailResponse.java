@@ -13,6 +13,22 @@ public record FailResponse(
         List<FieldErrorResponse> errors
 ){
     public static FailResponse fail(ErrorCode data, List<FieldErrorResponse> errors) {
-        return new FailResponse(false, data.getCode(), data.getMessage(), LocalDateTime.now(), errors);
+        return new FailResponse(
+                false,
+                data.getCode(),
+                data.getMessage(),
+                LocalDateTime.now(),
+                errors
+        );
+    }
+
+    public static FailResponse fail(ErrorCode errorCode) {
+        return new FailResponse(
+                false,
+                errorCode.getCode(),
+                errorCode.getMessage(),
+                LocalDateTime.now(),
+                List.of()
+        );
     }
 }

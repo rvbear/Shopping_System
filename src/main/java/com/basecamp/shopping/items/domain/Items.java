@@ -19,10 +19,10 @@ public class Items {
     private String description;
 
     @Column(name = "price", nullable = false)
-    private int price;
+    private Integer price;
 
     @Column(name = "stock", nullable = false)
-    private int stock;
+    private Integer stock;
 
     @Builder
     public Items(String name, String description, int price, int stock) {
@@ -39,5 +39,12 @@ public class Items {
                 .price(price)
                 .stock(stock)
                 .build();
+    }
+
+    public void update(String name, String description, int price, int stock) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.stock = stock;
     }
 }

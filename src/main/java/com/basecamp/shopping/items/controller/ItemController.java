@@ -1,7 +1,9 @@
 package com.basecamp.shopping.items.controller;
 
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
+import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
+import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
 import com.basecamp.shopping.items.service.ItemService;
 import com.basecamp.shopping.global.base.SuccessResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,10 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/v1/items")
@@ -23,7 +22,7 @@ public class ItemController {
 
     private final ItemService itemService;
 
-    @Operation(summary = "상품 생성", description = "이름, 설명, 수량으로 상품을 생성합니다.")
+    @Operation(summary = "상품 생성", description = "이름, 설명, 가격, 수량으로 상품을 생성합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "상품 생성 성공"),
             @ApiResponse(responseCode = "400", description = "요청값 오류")
@@ -36,5 +35,19 @@ public class ItemController {
                 .status(HttpStatus.CREATED)
                 .body(SuccessResponse
                         .success(itemCreateResponse));
+    }
+
+    @Operation(summary = "상품 수정", description = "이름, 설명, 가격, 수량으로 상품을 수정합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "상품 수정 성공"),
+            @ApiResponse(responseCode = "400", description = "요청값 오류")
+    })
+    @PutMapping("/{itemId}")
+    public ResponseEntity<SuccessResponse<ItemUpdateResponse>> updateItem(@PathVariable("itemId") Long id, @RequestBody @Valid ItemUpdateRequest request) {
+        ItemUpdateResponse itemUpdateResponse = itemService.update(id, request);
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(itemUpdateResponse));
     }
 }

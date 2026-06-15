@@ -2,8 +2,11 @@ package com.basecamp.shopping.items.service;
 
 import com.basecamp.shopping.items.domain.Items;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
+import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
+import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
 import com.basecamp.shopping.items.repository.ItemRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,5 +28,18 @@ public class ItemService {
         itemRepository.save(item);
 
         return ItemCreateResponse.from(item);
+    }
+
+    @Transactional
+    public ItemUpdateResponse update(Long id, ItemUpdateRequest request) {
+        Items item = itemRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Item not found with id: " + id)
+        );
+
+        item.update(request.name(), request.description(), request.price(), request.stock());
+
+        Items updateItem = itemRepository.save(item);
+
+        return ItemUpdateResponse.from(updateItem);
     }
 }
