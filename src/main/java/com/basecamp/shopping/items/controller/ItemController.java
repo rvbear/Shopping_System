@@ -3,6 +3,7 @@ package com.basecamp.shopping.items.controller;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
+import com.basecamp.shopping.items.dto.out.ItemGetResponse;
 import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
 import com.basecamp.shopping.items.service.ItemService;
 import com.basecamp.shopping.global.base.SuccessResponse;
@@ -14,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/items")
@@ -49,5 +52,19 @@ public class ItemController {
         return ResponseEntity
                 .ok(SuccessResponse
                         .success(itemUpdateResponse));
+    }
+
+    @Operation(summary = "상품 목록 조회", description = "상품을 전체 목록을 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "상품 목록 조회 성공"),
+            @ApiResponse(responseCode = "400", description = "요청값 오류")
+    })
+    @GetMapping
+    public ResponseEntity<SuccessResponse<List<ItemGetResponse>>> getItems() {
+        List<ItemGetResponse> itemGetResponseList = itemService.getAll();
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(itemGetResponseList));
     }
 }
