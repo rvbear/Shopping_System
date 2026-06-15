@@ -3,6 +3,7 @@ package com.basecamp.shopping.items.controller;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
+import com.basecamp.shopping.items.dto.out.ItemDetailGetResponse;
 import com.basecamp.shopping.items.dto.out.ItemGetResponse;
 import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
 import com.basecamp.shopping.items.service.ItemService;
@@ -43,7 +44,8 @@ public class ItemController {
     @Operation(summary = "상품 수정", description = "이름, 설명, 가격, 수량으로 상품을 수정합니다.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "상품 수정 성공"),
-            @ApiResponse(responseCode = "400", description = "요청값 오류")
+            @ApiResponse(responseCode = "400", description = "요청값 오류"),
+            @ApiResponse(responseCode = "404", description = "잘못된 상품 수정 요청")
     })
     @PutMapping("/{itemId}")
     public ResponseEntity<SuccessResponse<ItemUpdateResponse>> updateItem(@PathVariable("itemId") Long id, @RequestBody @Valid ItemUpdateRequest request) {
@@ -56,8 +58,7 @@ public class ItemController {
 
     @Operation(summary = "상품 목록 조회", description = "상품을 전체 목록을 조회합니다.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "상품 목록 조회 성공"),
-            @ApiResponse(responseCode = "400", description = "요청값 오류")
+            @ApiResponse(responseCode = "200", description = "상품 목록 조회 성공")
     })
     @GetMapping
     public ResponseEntity<SuccessResponse<List<ItemGetResponse>>> getItems() {
@@ -66,5 +67,19 @@ public class ItemController {
         return ResponseEntity
                 .ok(SuccessResponse
                         .success(itemGetResponseList));
+    }
+
+    @Operation(summary = "상품 단일 조회", description = "단일 상품을 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "단일 상품 조회 성공"),
+            @ApiResponse(responseCode = "404", description = "잘못된 상품 조회 요청")
+    })
+    @GetMapping("/{itemId}")
+    public ResponseEntity<SuccessResponse<ItemDetailGetResponse>> getItem(@PathVariable("itemId") Long itemId) {
+        ItemDetailGetResponse itemDetailGetResponse = itemService.get(itemId);
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(itemDetailGetResponse));
     }
 }

@@ -4,6 +4,7 @@ import com.basecamp.shopping.items.domain.Items;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.ItemCreateResponse;
+import com.basecamp.shopping.items.dto.out.ItemDetailGetResponse;
 import com.basecamp.shopping.items.dto.out.ItemGetResponse;
 import com.basecamp.shopping.items.dto.out.ItemUpdateResponse;
 import com.basecamp.shopping.items.repository.ItemRepository;
@@ -34,9 +35,9 @@ public class ItemService {
     }
 
     @Transactional
-    public ItemUpdateResponse update(Long id, ItemUpdateRequest request) {
-        Items item = itemRepository.findById(id).orElseThrow(
-                () -> new EntityNotFoundException("Item not found with id: " + id)
+    public ItemUpdateResponse update(Long itemId, ItemUpdateRequest request) {
+        Items item = itemRepository.findById(itemId).orElseThrow(
+                () -> new EntityNotFoundException("Item not found with id: " + itemId)
         );
 
         item.update(request.name(), request.description(), request.price(), request.stock());
@@ -51,5 +52,14 @@ public class ItemService {
         return itemRepository.findAll().stream()
                 .map(ItemGetResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ItemDetailGetResponse get(Long itemId) {
+        Items item = itemRepository.findById(itemId).orElseThrow(
+                () -> new EntityNotFoundException("Item not found with id: " + itemId)
+        );
+
+        return ItemDetailGetResponse.from(item);
     }
 }
