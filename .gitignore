@@ -44,3 +44,6 @@ data/
 
 ### macOS ###
 .DS_Store
+
+### secret ###
+.env
