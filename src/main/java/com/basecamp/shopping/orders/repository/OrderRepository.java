@@ -3,9 +3,11 @@ package com.basecamp.shopping.orders.repository;
 import com.basecamp.shopping.orders.domain.Orders;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Orders, Long> {
@@ -15,4 +17,12 @@ public interface OrderRepository extends JpaRepository<Orders, Long> {
         join fetch o.item
     """)
     List<Orders> findAllWithItem();
+
+    @Query("""
+        select o
+        from Orders o
+        join fetch o.item
+        where o.id = :id
+    """)
+    Optional<Orders> findByIdWithItem(@Param("id") Long id);
 }

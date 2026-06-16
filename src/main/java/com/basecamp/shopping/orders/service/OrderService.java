@@ -5,6 +5,7 @@ import com.basecamp.shopping.items.service.ItemQueryService;
 import com.basecamp.shopping.orders.domain.Orders;
 import com.basecamp.shopping.orders.dto.in.OrderCreateRequest;
 import com.basecamp.shopping.orders.dto.out.OrderCreateResponse;
+import com.basecamp.shopping.orders.dto.out.OrderDetailGetResponse;
 import com.basecamp.shopping.orders.dto.out.OrderGetResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -44,9 +45,16 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public List<OrderGetResponse> getAll() {
-        return orderQueryService.getAll()
+        return orderQueryService.getOrderAll()
                 .stream()
                 .map(OrderGetResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderDetailGetResponse get(Long orderId) {
+        Orders order = orderQueryService.getOrder(orderId);
+
+        return OrderDetailGetResponse.from(order);
     }
 }

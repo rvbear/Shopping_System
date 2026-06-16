@@ -1,5 +1,6 @@
 package com.basecamp.shopping.items.service;
 
+import com.basecamp.shopping.global.exception.ErrorCode;
 import com.basecamp.shopping.items.domain.Items;
 import com.basecamp.shopping.items.repository.ItemRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -18,7 +19,7 @@ public class ItemQueryService {
         return itemRepository.findByIdAndDeletedFalse(itemId)
                 .orElseThrow(() ->
                         new EntityNotFoundException(
-                                "Item not found with id: " + itemId
+                                ErrorCode.ITEM_NOT_FOUND.getCode()
                         ));
     }
 

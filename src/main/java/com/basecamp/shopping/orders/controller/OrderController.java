@@ -4,6 +4,7 @@ import com.basecamp.shopping.global.base.FailResponse;
 import com.basecamp.shopping.global.base.SuccessResponse;
 import com.basecamp.shopping.orders.dto.in.OrderCreateRequest;
 import com.basecamp.shopping.orders.dto.out.OrderCreateResponse;
+import com.basecamp.shopping.orders.dto.out.OrderDetailGetResponse;
 import com.basecamp.shopping.orders.dto.out.OrderGetResponse;
 import com.basecamp.shopping.orders.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -82,5 +83,32 @@ public class OrderController {
         return ResponseEntity
                 .ok(SuccessResponse
                         .success(orderGetResponseList));
+    }
+
+    @Operation(summary = "주문 단건 조회", description = "단건 주문을 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "주문 단건 조회 성공",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = SuccessResponse.class)
+                    )),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "잘못된 주문 조회 요청",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FailResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/{orderId}")
+    public ResponseEntity<SuccessResponse<OrderDetailGetResponse>> getOrder(@PathVariable("orderId") Long orderId) {
+        OrderDetailGetResponse orderDetailGetResponse = orderService.get(orderId);
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(orderDetailGetResponse));
     }
 }

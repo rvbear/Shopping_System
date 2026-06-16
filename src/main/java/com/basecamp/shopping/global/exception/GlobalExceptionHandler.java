@@ -37,7 +37,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(
-                        FailResponse.fail(ErrorCode.ITEM_NOT_FOUND)
+                        FailResponse.fail(
+                                switch (e.getMessage()) {
+                                    case "ITEM_001" -> ErrorCode.ITEM_NOT_FOUND;
+                                    case "ORDER_001" -> ErrorCode.ORDER_NOT_FOUND;
+                                    default -> ErrorCode.VALID_NOT_FOUND;
+                                }
+                        )
                 );
     }
 
