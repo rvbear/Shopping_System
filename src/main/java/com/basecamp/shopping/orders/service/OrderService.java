@@ -30,7 +30,7 @@ public class OrderService {
             throw new IllegalArgumentException("주문 금액이 올바르지 않습니다.");
         }
 
-        item.sell(orderCreateRequest.quantity());
+        itemQueryService.sell(item.getId(), orderCreateRequest.quantity());
 
         Orders order = Orders.from(
                 orderCreateRequest.quantity(),

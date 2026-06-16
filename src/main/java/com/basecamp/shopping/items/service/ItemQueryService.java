@@ -30,4 +30,12 @@ public class ItemQueryService {
     public void save(Items items) {
         itemRepository.save(items);
     }
+
+    public void sell(Long itemId, Integer quantity) {
+        int updatedCount = itemRepository.decreaseStock(itemId, quantity);
+
+        if (updatedCount == 0) {
+            throw new IllegalStateException("상품의 재고가 부족합니다.");
+        }
+    }
 }
