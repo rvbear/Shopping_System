@@ -5,6 +5,8 @@ import com.basecamp.shopping.orders.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class OrderQueryService {
@@ -15,5 +17,7 @@ public class OrderQueryService {
         orderRepository.save(order);
     }
 
-
+    public List<Orders> getAll() {
+        return orderRepository.findAllWithItem();
+    }
 }

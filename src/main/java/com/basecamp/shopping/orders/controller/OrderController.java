@@ -4,6 +4,7 @@ import com.basecamp.shopping.global.base.FailResponse;
 import com.basecamp.shopping.global.base.SuccessResponse;
 import com.basecamp.shopping.orders.dto.in.OrderCreateRequest;
 import com.basecamp.shopping.orders.dto.out.OrderCreateResponse;
+import com.basecamp.shopping.orders.dto.out.OrderGetResponse;
 import com.basecamp.shopping.orders.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,15 +16,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/orders")
 @RequiredArgsConstructor
-@Tag(name = "주문 관련 API", description = "주문 생성, 조회, 수정, 삭제 API 명세서입니다.")
+@Tag(name = "주문 관련 API", description = "주문 생성, 조회 API 명세서입니다.")
 public class OrderController {
 
     private final OrderService orderService;
@@ -63,5 +63,24 @@ public class OrderController {
                 .status(HttpStatus.CREATED)
                 .body(SuccessResponse
                         .success(orderCreateResponse));
+    }
+
+    @Operation(summary = "주문 목록 조회", description = "주문 전체 목록을 조회합니다.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "주문 목록 조회 성공",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = SuccessResponse.class)
+                    ))
+    })
+    @GetMapping
+    public ResponseEntity<SuccessResponse<List<OrderGetResponse>>> getOrders() {
+        List<OrderGetResponse> orderGetResponseList = orderService.getAll();
+
+        return ResponseEntity
+                .ok(SuccessResponse
+                        .success(orderGetResponseList));
     }
 }

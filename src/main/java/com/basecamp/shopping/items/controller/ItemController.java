@@ -90,7 +90,7 @@ public class ItemController {
                         .success(itemUpdateResponse));
     }
 
-    @Operation(summary = "상품 목록 조회", description = "상품을 전체 목록을 조회합니다.")
+    @Operation(summary = "상품 목록 조회", description = "상품 전체 목록을 조회합니다.")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
