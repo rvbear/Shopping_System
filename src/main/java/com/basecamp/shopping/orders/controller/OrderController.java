@@ -1,0 +1,67 @@
+package com.basecamp.shopping.orders.controller;
+
+import com.basecamp.shopping.global.base.FailResponse;
+import com.basecamp.shopping.global.base.SuccessResponse;
+import com.basecamp.shopping.orders.dto.in.OrderCreateRequest;
+import com.basecamp.shopping.orders.dto.out.OrderCreateResponse;
+import com.basecamp.shopping.orders.service.OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/v1/orders")
+@RequiredArgsConstructor
+@Tag(name = "주문 관련 API", description = "주문 생성, 조회, 수정, 삭제 API 명세서입니다.")
+public class OrderController {
+
+    private final OrderService orderService;
+
+    @Operation(summary = "주문 생성", description = "상품, 수량, 금액으로 주문을 생성합니다.")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "주문 생성 성공",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = SuccessResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "요청값 오류",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FailResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "잘못된 상품 구매 요청",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = FailResponse.class)
+                    )
+            )
+    })
+    @PostMapping
+    public ResponseEntity<SuccessResponse<OrderCreateResponse>> createItem(@RequestBody @Valid OrderCreateRequest request) {
+        OrderCreateResponse orderCreateResponse = orderService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(SuccessResponse
+                        .success(orderCreateResponse));
+    }
+}

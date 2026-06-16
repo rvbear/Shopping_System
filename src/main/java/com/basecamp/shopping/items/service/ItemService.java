@@ -4,8 +4,6 @@ import com.basecamp.shopping.items.domain.Items;
 import com.basecamp.shopping.items.dto.in.ItemCreateRequest;
 import com.basecamp.shopping.items.dto.in.ItemUpdateRequest;
 import com.basecamp.shopping.items.dto.out.*;
-import com.basecamp.shopping.items.repository.ItemRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,15 +14,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ItemService {
 
-    private final ItemRepository itemRepository;
-
-    private Items getItem(Long itemId) {
-        return itemRepository.findByIdAndDeletedFalse(itemId)
-                .orElseThrow(() ->
-                        new EntityNotFoundException(
-                                "Item not found with id: " + itemId
-                        ));
-    }
+    private final ItemQueryService itemQueryService;
 
     @Transactional
     public ItemCreateResponse create(ItemCreateRequest request) {
@@ -34,14 +24,14 @@ public class ItemService {
                 request.price(),
                 request.stock());
 
-        itemRepository.save(item);
+        itemQueryService.save(item);
 
         return ItemCreateResponse.from(item);
     }
 
     @Transactional
     public ItemUpdateResponse update(Long itemId, ItemUpdateRequest request) {
-        Items item = getItem(itemId);
+        Items item = itemQueryService.getItem(itemId);
 
         item.update(request.name(), request.description(), request.price(), request.stock());
 
@@ -50,21 +40,21 @@ public class ItemService {
 
     @Transactional(readOnly = true)
     public List<ItemGetResponse> getAll() {
-        return itemRepository.findAllByDeletedFalse().stream()
+        return itemQueryService.getItemAll().stream()
                 .map(ItemGetResponse::from)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public ItemDetailGetResponse get(Long itemId) {
-        Items item = getItem(itemId);
+        Items item = itemQueryService.getItem(itemId);
 
         return ItemDetailGetResponse.from(item);
     }
 
     @Transactional
     public ItemDeleteResponse delete(Long itemId) {
-        Items item = getItem(itemId);
+        Items item = itemQueryService.getItem(itemId);
 
         item.delete();
 

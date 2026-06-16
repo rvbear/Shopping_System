@@ -55,4 +55,12 @@ public class Items {
     public void delete() {
         this.deleted = true;
     }
+
+    public void sell(Integer quantity) {
+        if (quantity > this.stock) {
+            throw new IllegalStateException("상품의 재고가 부족합니다.");
+        }
+
+        this.stock -= quantity;
+    }
 }
